@@ -19,8 +19,8 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <li><strong>App:</strong> Boxtide (<code>com.havivstudios.boxtide</code>)</li>
 <li><strong>Publisher:</strong> HavivStudios (Adi Haviv)</li>
 <li><strong>Contact:</strong> havivgamestudios@gmail.com</li>
-<li><strong>Effective:</strong> 2026-11-24 (it covers version 1.12.0 of the game on Android and iPhone)</li>
-<li><strong>Version of this document:</strong> 5 (see <a href="#changes">Changes</a> at the end)</li>
+<li><strong>Effective:</strong> 2026-12-05 (it covers version 1.14.1 of the game on Android and iPhone)</li>
+<li><strong>Version of this document:</strong> 7 (see <a href="#changes">Changes</a> at the end)</li>
 </ul>
 <p>This is the page to host at the address the Play listing and the App Store listing give as the privacy policy (<code>Docs/store/PRODUCTION.md</code> P8 and <code>Docs/store/appstore/SUBMIT.md</code> S13 have the steps). Every claim in it is a claim about this game's build, and <code>node tools/store/sdk-check.js</code> fails if the build carries a library this page does not name, or if the game sends a gameplay stat this page does not list by name.</p>
 <hr>
@@ -93,7 +93,7 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <h2 id="adverts-admob">Adverts (AdMob)</h2>
 <ul>
 <li><strong>Rewarded ads</strong> are always your choice: double the coins on a result, a crane when you are one move short, a rescue in Night Shift, and the first continue after a jam. The reward is given only when the ad finishes; nothing is taken if you skip one.</li>
-<li><strong>Interstitial ads</strong> show only between levels, when you leave a finished level's result. Never in your first session, never before level 15, never when a level starts, at least 90 seconds apart and 30 seconds after a rewarded ad, and at most 6 a session and 12 a day. <strong>Remove ads</strong> (a purchase) stops them for good and keeps the rewarded ones on offer.</li>
+<li><strong>Interstitial ads</strong> show only between levels, when you leave a level you have just won or failed. Never in your first session, never before level 15, never when a level starts or while you play, at least 3 minutes apart and 30 seconds after a rewarded ad, and at least 5 tries apart (each time you open the game, the first one comes after 3 tries at the soonest). <strong>Remove ads</strong> (a purchase) stops every ad for good, interstitial and rewarded: each ad reward is then given at once, with no ad requested or shown.</li>
 <li><strong>No banners.</strong></li>
 <li><strong>Consent comes first.</strong> Before AdMob starts, the game runs Google's User Messaging Platform consent check and shows its consent form where the law requires one. Your answer decides whether ads may be personalised. If the check says ads may not be requested at all, AdMob is not started.</li>
 <li><strong>The advertising ID.</strong> AdMob reads your device's Google advertising ID (the reason for the <code>AD_ID</code> permission). It is Google's identifier, and you can reset or delete it.</li>
@@ -104,7 +104,7 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <p>Google's ad-data practices: <a href="https://policies.google.com/technologies/ads">https://policies.google.com/technologies/ads</a>. Unity's: <a href="https://unity.com/legal/game-player-and-app-user-privacy-policy">https://unity.com/legal/game-player-and-app-user-privacy-policy</a>. Meta's Audience Network: <a href="https://www.facebook.com/privacy/policy/">https://www.facebook.com/privacy/policy/</a>.</p>
 <hr>
 <h2 id="gameplay-stats-and-crash-reports-firebase">Gameplay stats and crash reports (Firebase)</h2>
-<p>The game sends its own gameplay stats to Firebase Analytics and crash reports to Firebase Crashlytics, so that one developer can see where players get stuck or stop, and what crashes, and then fix the game. They are not used for ads.</p>
+<p>The game sends its own gameplay stats to Firebase Analytics and crash reports to Firebase Crashlytics, so that one developer can see where players get stuck or stop, and what crashes, and then fix the game. They are not used to choose or show you ads. The four first-finish stats (<code>reach_level_5</code> to <code>reach_level_50</code>, below) may be counted in Google Ads to measure the game's own ad campaigns, as totals.</p>
 <ul>
 <li><strong>What a stat is.</strong> A short named event from the game: a level started or finished (its number, stars and moves), a jam, a booster or continue used, the store opened, a purchase granted (the product), an ad shown or rewarded, a postcard piece, a daily finished, a Night Shift run's score, a weekend event opened or a place finished, gold containers shipped, the language picked in Settings (and the language the game is shown in), a season pass tier reached or premium bought, the coin shop opened (which button, and the coins held), a paint, yard theme, container skin, harbour decoration or small item bought with coins (which one, its kind and its price) or put on, a streak freeze bought, a new kind of level (reefers, heavies, the tide, a priority ship) met for the first time, a home harbour task built or restyled (the task, the style, the build points or coins spent) or a harbour area finished, a session started. Each one is listed by name in <a href="#the-stats-by-name">the stats, by name</a>, and described field by field in <code>Docs/telemetry/EVENTS.md</code> in the game's source. A stat carries only numbers, words from a fixed list and the game's own ids (a level, a product, a harbour task). Nothing you typed, no save file, no name.</li>
 <li><strong>Who it is tied to.</strong> A random id Firebase creates when the game is installed. It is not your name, not your Google account and not your advertising ID, and the game never joins it with anything else. A reinstall gets a new one.</li>
@@ -121,6 +121,10 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <tr><td><code>game_session</code></td><td>a play session starts (a launch, or a return after 30 minutes away), with your level, stars and coins</td></tr>
 <tr><td><code>level_start</code></td><td>a level attempt starts</td></tr>
 <tr><td><code>level_end</code></td><td>a level attempt ends: the stars, moves and how it ended</td></tr>
+<tr><td><code>level_leave</code></td><td>a level attempt stops without an end (the Restart or Route button, or the game going to the background): the level, how it was left, whether the yard had jammed, how many containers were placed, the room left and the seconds played</td></tr>
+<tr><td><code>level_return</code></td><td>you come back to a level you left: to the same attempt within 30 minutes, or to the level within a day</td></tr>
+<tr><td><code>reach_level_5</code>, <code>reach_level_10</code>, <code>reach_level_20</code>, <code>reach_level_50</code></td><td>you finish Voyage level 5, 10, 20 or 50 for the first time (once each): the level only. The developer may count these in Google Ads to see how many players an ad brought get that far; they carry no advertising ID and nothing that identifies you</td></tr>
+<tr><td><code>feedback_open</code></td><td>you tap <strong>Send feedback</strong> in Settings: a count only, nothing of the mail you write</td></tr>
 <tr><td><code>jam</code></td><td>the yard jams</td></tr>
 <tr><td><code>continue</code></td><td>a jam's continue is taken, and how (free, coins or an ad)</td></tr>
 <tr><td><code>clutch_offer</code></td><td>a last-move offer (a crane, a Night Shift rescue, a jam's pack) is shown or taken</td></tr>
@@ -203,7 +207,7 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <li>Switch off <strong>Share gameplay stats</strong> in Settings: no gameplay stats or crash reports from then on. Declining storage on your device in the consent form, where it is shown, does the same.</li>
 <li>Decline personalised ads in the consent form where it is shown, and change that answer later in Settings &gt; <strong>Ad privacy</strong>.</li>
 <li>Delete or opt out of your advertising ID in Android's <strong>Settings &gt; Privacy &gt; Ads</strong>.</li>
-<li>Buy <strong>Remove ads</strong> to stop interstitial ads.</li>
+<li>Buy <strong>Remove ads</strong> to stop every ad: no ad is requested or shown, and ad rewards come without watching.</li>
 <li>Never sign in to Play Games, and nothing is sent to it.</li>
 <li>Delete the game's Play Games data from your Google account's Play Games settings.</li>
 <li>On iPhone: say no when iOS asks about tracking, or switch it off later in <strong>Settings &gt; Privacy &amp; Security &gt; Tracking</strong>; sign out of Game Center to send it nothing; delete the game's iCloud data in <strong>Settings &gt; [your name] &gt; iCloud &gt; Manage Account Storage</strong>.</li>
@@ -212,6 +216,7 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <hr>
 <h2 id="contact">Contact</h2>
 <p>Questions, or a request about data this app holds: <strong>havivgamestudios@gmail.com</strong>. There is no account to close and no server of ours to delete you from; the levers that exist are the ones above, and we will help you find them.</p>
+<p><strong>Send feedback</strong> in Settings opens your own mail app with a new mail to this address, the subject "Boxtide feedback" and a short footer the game fills in: the game's version and build, your phone's model and system version, the game's language and your Voyage level. Nothing else goes in it: no name, no id, no save. You see the whole mail and can change or delete any of it before you send it, and it is your mail app that sends it, from your own email address; the game sends nothing itself, and only counts the tap (<code>feedback_open</code>, above). If your phone has no mail app, the game copies the address so you can write from anywhere. A mail you send is read to answer you and improve the game, and is not shared.</p>
 <hr>
 <h2 id="changes">Changes</h2>
 <table>
@@ -225,6 +230,8 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <table>
 <thead><tr><th>2026-11-05</th><th>4</th><th>Covers the first iPhone version: a new section, <em>On iPhone</em>, names Apple's Game Center, iCloud (CloudKit) and App Store (StoreKit) and the iOS builds of the Google Mobile Ads SDK, the User Messaging Platform and Firebase; App Tracking Transparency is asked after the consent form. Android is unchanged.</th></tr></thead>
 <tbody>
+<tr><td>2026-12-01</td><td>6</td><td>Version 1.14.0 of the game: <strong>Remove ads</strong> now stops every ad, rewarded ones included. A player who owns it gets each ad reward at once; no ad is requested or shown and no ad stat is sent for that claim. No new service, no new kind of data, no change to consent.</td></tr>
+<tr><td>2026-12-05</td><td>7</td><td>Version 1.14.1 of the game: the interstitial ads' pacing, as it is now. They are at least 3 minutes and 5 tries apart, may follow a failed level as well as a won one, and are no longer capped per session or per day. No new service, no new kind of data, no change to consent.</td></tr>
 </tbody>
 </table>
 <p>Any later change is a new row here and a new effective date at the top.</p>
