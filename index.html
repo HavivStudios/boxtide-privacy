@@ -19,8 +19,8 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <li><strong>App:</strong> Boxtide (<code>com.havivstudios.boxtide</code>)</li>
 <li><strong>Publisher:</strong> HavivStudios (Adi Haviv)</li>
 <li><strong>Contact:</strong> havivgamestudios@gmail.com</li>
-<li><strong>Effective:</strong> 2026-12-05 (it covers version 1.14.1 of the game on Android and iPhone)</li>
-<li><strong>Version of this document:</strong> 7 (see <a href="#changes">Changes</a> at the end)</li>
+<li><strong>Effective:</strong> 2026-12-11 (it covers version 1.14.4 of the game on Android and iPhone)</li>
+<li><strong>Version of this document:</strong> 8 (see <a href="#changes">Changes</a> at the end)</li>
 </ul>
 <p>This is the page to host at the address the Play listing and the App Store listing give as the privacy policy (<code>Docs/store/PRODUCTION.md</code> P8 and <code>Docs/store/appstore/SUBMIT.md</code> S13 have the steps). Every claim in it is a claim about this game's build, and <code>node tools/store/sdk-check.js</code> fails if the build carries a library this page does not name, or if the game sends a gameplay stat this page does not list by name.</p>
 <hr>
@@ -85,6 +85,7 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <tbody>
 <tr><td><code>save.json</code></td><td>Your game: levels and stars, coins, cranes and boosters, dailies and streak, Night Shift bests, postcards, your home harbour, achievements, purchases (the transaction ids, so a purchase is granted only once), and your settings.</td></tr>
 <tr><td><code>save.json.bak</code></td><td>The previous <code>save.json</code>, kept by every write so that one bad write cannot cost you the game.</td></tr>
+<tr><td><code>telemetry-pending.txt</code></td><td>Gameplay stats that happened before the game may send them (Google's consent check had not finished yet, or Firebase had not started), kept so they can be sent on a later launch. At most 200 stats and 64 KB, the oldest dropped first. They are sent, and the file emptied, only once the consent answer allows stats; if it does not, or <strong>Share gameplay stats</strong> is off, the file is deleted unsent. It holds only the stats listed <a href="#the-stats-by-name">by name</a>.</td></tr>
 </tbody>
 </table>
 <p>Firebase and the Google SDKs keep their own small files in the same folder: Firebase's random installation ids and any stats or crash report waiting for a connection, and UMP's record of your consent answer. They go when the app is uninstalled.</p>
@@ -109,6 +110,7 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <li><strong>What a stat is.</strong> A short named event from the game: a level started or finished (its number, stars and moves), a jam, a booster or continue used, the store opened, a purchase granted (the product), an ad shown or rewarded, a postcard piece, a daily finished, a Night Shift run's score, a weekend event opened or a place finished, gold containers shipped, the language picked in Settings (and the language the game is shown in), a season pass tier reached or premium bought, the coin shop opened (which button, and the coins held), a paint, yard theme, container skin, harbour decoration or small item bought with coins (which one, its kind and its price) or put on, a streak freeze bought, a new kind of level (reefers, heavies, the tide, a priority ship) met for the first time, a home harbour task built or restyled (the task, the style, the build points or coins spent) or a harbour area finished, a session started. Each one is listed by name in <a href="#the-stats-by-name">the stats, by name</a>, and described field by field in <code>Docs/telemetry/EVENTS.md</code> in the game's source. A stat carries only numbers, words from a fixed list and the game's own ids (a level, a product, a harbour task). Nothing you typed, no save file, no name.</li>
 <li><strong>Who it is tied to.</strong> A random id Firebase creates when the game is installed. It is not your name, not your Google account and not your advertising ID, and the game never joins it with anything else. A reinstall gets a new one.</li>
 <li><strong>Nothing before consent.</strong> The build tells Firebase, before any of the game's code runs, to store nothing and collect nothing. The game changes that only once Google's consent check has finished. Where the GDPR applies (the EEA, the UK and Switzerland), stats are kept only if you agreed there to the storing of information on your device. Elsewhere they are kept unless you switch them off. Ad storage, ad user data and ad personalisation are never granted to Firebase. Crash reports follow the same answer as the stats.</li>
+<li><strong>Stats that wait.</strong> A stat that happens before the consent check has finished is not sent then: it waits on your phone in <code>telemetry-pending.txt</code> (<a href="#what-is-stored-on-your-phone">what is stored on your phone</a>). On a later launch where the answer allows stats, the waiting ones are sent first, each with one more number, <code>queued_s</code>: how many seconds it waited. If the answer does not allow stats, or you switch off <strong>Share gameplay stats</strong>, the waiting ones are deleted unsent. Nothing is sent earlier than before, and nothing new is collected.</li>
 <li><strong>Crash reports.</strong> A crash report covers a crash in the game's C# code or in its native (engine) code. To make a native crash readable, the developer uploads the game build's own symbol files to Crashlytics when the build is made; that upload is about the game, not about you, and sends nothing from your phone.</li>
 <li><strong>How to turn it off.</strong> Switch off <strong>Share gameplay stats</strong> in Settings. From that moment no stats and no crash reports are sent, and the answer is kept in your save until you change it. Turning down consent later in <strong>Ad privacy</strong> does the same.</li>
 <li><strong>How long it is kept.</strong> Firebase Analytics keeps event data for Google Analytics' default retention (two months); Crashlytics keeps crash reports for 90 days. The data is not exported anywhere else.</li>
@@ -125,6 +127,8 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <tr><td><code>level_return</code></td><td>you come back to a level you left: to the same attempt within 30 minutes, or to the level within a day</td></tr>
 <tr><td><code>reach_level_5</code>, <code>reach_level_10</code>, <code>reach_level_20</code>, <code>reach_level_50</code></td><td>you finish Voyage level 5, 10, 20 or 50 for the first time (once each): the level only. The developer may count these in Google Ads to see how many players an ad brought get that far; they carry no advertising ID and nothing that identifies you</td></tr>
 <tr><td><code>feedback_open</code></td><td>you tap <strong>Send feedback</strong> in Settings: a count only, nothing of the mail you write</td></tr>
+<tr><td><code>start_over</code></td><td>you confirm <strong>Start over</strong> in Settings: the level you had reached and how many times this install has started over</td></tr>
+<tr><td><code>first_launch</code></td><td>the game is opened for the first time after it is installed (once; not after an update, and not again after Start over): no details at all</td></tr>
 <tr><td><code>jam</code></td><td>the yard jams</td></tr>
 <tr><td><code>continue</code></td><td>a jam's continue is taken, and how (free, coins or an ad)</td></tr>
 <tr><td><code>clutch_offer</code></td><td>a last-move offer (a crane, a Night Shift rescue, a jam's pack) is shown or taken</td></tr>
@@ -173,6 +177,7 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <tr><td><code>ad_paid</code></td><td>an ad that showed reported what it earned the game: the value and currency its network gave, which network paid (AdMob, Unity Ads or Meta), where it was shown from, and the level</td></tr>
 </tbody>
 </table>
+<p>Any of these that waited on your phone before it could be sent also carries <code>queued_s</code>, the seconds it waited.</p>
 <p>One more, <code>ui_lang</code>, is a property rather than an event: the language the game is shown in.</p>
 <p>Google's handling of Firebase data: <a href="https://firebase.google.com/support/privacy">https://firebase.google.com/support/privacy</a>.</p>
 <h3 id="tuning-numbers-firebase-remote-config">Tuning numbers (Firebase Remote Config)</h3>
@@ -232,6 +237,7 @@ hr{border:0;border-top:1px solid #cfcac0;margin:2rem 0}a{color:#2f6f8f}
 <tbody>
 <tr><td>2026-12-01</td><td>6</td><td>Version 1.14.0 of the game: <strong>Remove ads</strong> now stops every ad, rewarded ones included. A player who owns it gets each ad reward at once; no ad is requested or shown and no ad stat is sent for that claim. No new service, no new kind of data, no change to consent.</td></tr>
 <tr><td>2026-12-05</td><td>7</td><td>Version 1.14.1 of the game: the interstitial ads' pacing, as it is now. They are at least 3 minutes and 5 tries apart, may follow a failed level as well as a won one, and are no longer capped per session or per day. No new service, no new kind of data, no change to consent.</td></tr>
+<tr><td>2026-12-11</td><td>8</td><td>Version 1.14.4 of the game: gameplay stats that happen before the consent check has finished wait on your phone in a new file, <code>telemetry-pending.txt</code> (at most 200 stats and 64 KB), and are sent on a later launch only if the answer allows stats, each with <code>queued_s</code>, the seconds it waited; otherwise they are deleted unsent. Stats now start once the consent check has finished, without waiting for the ad SDK to start. Two new stats: <code>first_launch</code> (the first opening of an install, no details) and <code>start_over</code> (<strong>Start over</strong> in Settings, added with version 1.14.3's Start over and listed above since then). No new service, no change to what consent allows.</td></tr>
 </tbody>
 </table>
 <p>Any later change is a new row here and a new effective date at the top.</p>
